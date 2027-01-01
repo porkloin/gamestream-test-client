@@ -206,10 +206,8 @@ bool click_enabled(void);
 void click_start(int width, int height);
 void click_stop(void);
 void click_sent(uint64_t now);
-/* Each click's id travels with it in the pointer's position: before clicking, the pointer goes to the middle of cell
- * `id` of a CLICK_COLS × CLICK_ROWS grid over the stream, so the app can read the id back (cell = row × CLICK_COLS +
- * column, from the pointer's position over its window) and a lost input doesn't shift the ids after it. Ids count
- * clicks from 1, modulo the grid. */
+/* The pointer's position carries the click's id, as a cell of a CLICK_COLS x CLICK_ROWS grid: row * CLICK_COLS + column.
+ * Ids start at 1 and wrap around. */
 #define CLICK_COLS 64
 #define CLICK_ROWS 32
 int click_id(int n);

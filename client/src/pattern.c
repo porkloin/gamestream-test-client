@@ -1,13 +1,8 @@
-/* framestamp's picture (github.com/porkloin/framestamp, its PATTERN.md and shaders/pattern.frag): the same function of
- * the pixel, the size, the frame number and the mode, in the same unsigned integer arithmetic, so the client can draw
- * any frame framestamp drew and compare it with what it decoded. Change one, change both; tests/test_pattern.c holds
- * framestamp's test vectors (hashes of frames its GPU drew).
+/* Draws framestamp's picture (see its PATTERN.md) and compares it with decoded frames. Keep it in sync with framestamp's
+ * shaders/pattern.frag; tests/test_pattern.c has hashes from framestamp.
  *
- * --check-picture: each decoded frame's stamp (its number and mode, top left) is read, then 84 tiles across the
- * picture are compared with the frame drawn again, in luma at 16 points each. The luma the encoder made from framestamp's
- * RGB is taken as BT.709 or BT.601 (whichever fits the frame better), scaled between the stamp's own black and white
- * cells, so limited or full range doesn't matter. A frame is corrupt when its worst tile is off by more than the
- * threshold on average: encoding loses a few levels, a picture built on the wrong reference far more. */
+ * A check compares 84 tiles at 16 points each, in luma. It tries BT.709 and BT.601, and scales between the stamp's black
+ * and white cells so the range doesn't matter. The worst tile decides if the frame is corrupt. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

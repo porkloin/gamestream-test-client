@@ -1,11 +1,5 @@
-/* What machine this is and how it can decode: `gamestream-test-client probe` prints it as one JSON
- * object, and --decode hw picks its VAAPI device from the same GPU list.
- *
- * Everything is read from the kernel and the drivers, not other tools: /proc and sysfs for the
- * machine and its links, nl80211 for a Wi-Fi link, libva for each render node's driver and what it
- * decodes (each render node this process can open), and the PCI database for GPUs the driver doesn't
- * name. With a sysfs root other than /sys (a host's, mounted into a container) the links are that
- * machine's, but Wi-Fi details aren't. */
+/* Describes the machine as JSON, and picks the GPU for --decode hw. With another machine's sysfs, Wi-Fi details are
+ * missing. */
 #include <dirent.h>
 #include <stdarg.h>
 #include <fcntl.h>

@@ -1,8 +1,5 @@
-/* Seeded loss on the video socket, and the host's frame acknowledgement requests.
- * moonlight-common-c's calls to recvfrom, sendto and connectionReceivedCompleteFrame are
- * linked to the wrappers below (-Wl,--wrap), so a dropped packet looks to it exactly like
- * one lost on the network, the same seed drops the same packets in every run, and the
- * acknowledgement request is seen whatever the transport. */
+/* Seeded packet loss. moonlight-common-c's recvfrom, sendto and connectionReceivedCompleteFrame are linked to the
+ * wrappers below (-Wl,--wrap). */
 #include <errno.h>
 #include <netinet/in.h>
 #include <poll.h>

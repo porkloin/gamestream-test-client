@@ -1,16 +1,10 @@
-/* What a display would show: each decoded frame's time replayed against a refresh clock, through moonlight-qt's
- * two ways of presenting (app/streaming/video/ffmpeg-renderers/pacer/pacer.cpp):
+/* Estimates what a display would show, following moonlight-qt's pacer.cpp:
  *
- * - vsync (moonlight-qt's default: V-Sync on, frame pacing off): a decoded frame goes on screen at the next refresh;
- *   when frames pile up, the render queue drops all but the newest, or keeps up to 2 while it has recently run dry.
- * - paced (frame pacing on): at each refresh the pacer takes the oldest decoded frame, waiting up to the refresh
- *   less 3 ms for one, and it goes on screen at the refresh after; the pacing queue keeps 1, or 3 while it has
- *   recently held one or none and the stream runs at the refresh rate or faster.
+ * - vsync: frames show at the next refresh. The queue keeps the newest, or up to 2 if it recently ran dry.
+ * - paced: each refresh takes the oldest frame, waiting up to 3 ms before the next one, and shows it a refresh later.
+ *   The queue keeps 1, or 3 if it recently ran low and the stream is at least as fast as the display.
  *
- * Both queues hold at most 3. Rendering itself takes no time here. The refreshes fall half a refresh after where
- * frames typically arrive within one (the median of each frame's offset into the refresh): neither the best nor the
- * worst phase, and the same from run to run. Timing them from the first frame instead would make the phase that
- * frame's luck: it's the keyframe, decoded slower than the rest, and the latency would wander by up to a refresh. */
+ * Rendering takes no time here. */
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,8 +35,8 @@ static int compare(const void *a, const void *b)
 	return (x > y) - (x < y);
 }
 
-/* When the first refresh is: half a refresh after where frames typically arrive within a refresh (each frame's offset
- * from the first, into a refresh, as -period/2 to period/2, then the median), at or after the first frame. */
+/* Start refreshes half a period after the median arrival. Starting from the first frame would depend on how long the
+ * keyframe took to decode. */
 static double first_refresh(const uint64_t *ready, size_t n, double period)
 {
 	double *offset = malloc(n * sizeof *offset);

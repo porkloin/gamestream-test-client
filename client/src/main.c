@@ -1,6 +1,4 @@
-/* gamestream-test-client: a headless Moonlight client. Pairs, lists apps, and streams an app
- * for a fixed time with optional seeded loss, writing one CSV row per frame and a summary on
- * stdout. */
+/* Command line, pairing, the stream and its summary. */
 #include <errno.h>
 #include <getopt.h>
 #include <signal.h>
@@ -32,10 +30,8 @@ static atomic_int terminate_error;
 static atomic_int idr_requests, rfi_requests, recovery_requests;
 static bool verbose;
 
-/* Why the client asked for keyframes. moonlight-common-c logs the reason, then asks; requests made before one is sent
- * go out as one, so each sent request takes the most telling reason logged since the last: the client's own (its
- * decode queue overflowing, its decoder failing) over the stream's (frames lost, loss it can't recover with
- * invalidation). */
+/* moonlight-common-c logs why it wants a keyframe, then sends one request for everything since the last. Count it under
+ * the client's own reasons first, then the stream's. */
 enum idr_cause { CAUSE_NONE, CAUSE_LOSS, CAUSE_DROP_LIMIT, CAUSE_RFI_OVERFLOW, CAUSE_CLIENT_DECODER, CAUSE_CLIENT_QUEUE };
 static const char *const idr_cause_names[] = {"start", "loss", "drop_limit", "rfi_overflow", "client_decoder",
 					      "client_queue"};

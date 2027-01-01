@@ -1,6 +1,4 @@
-/* The host's clock, measured from here: an NTP (RFC 5905) client that takes the fastest of a burst of exchanges, and
- * a minimal NTP server (clock-serve) for the machine the host runs on. Nothing sets a clock: the client works out
- * how far the server's clock is from this machine's, so its times can be given in the host's. */
+/* Measures the offset to the host's clock with NTP (RFC 5905), and a small server for the host's side. */
 #include <arpa/inet.h>
 #include <getopt.h>
 #include <netdb.h>
