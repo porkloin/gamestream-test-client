@@ -1,8 +1,6 @@
 #!/bin/sh
-# gamestream-test-client (and its short name, gtc): runs the client from its container image as if it were
-# installed. Your home directory's ~/.config/gamestream-test-client (keys, pairings) and the current directory
-# (for --json and --csv files) are shared with it at the same paths, and it uses the host's network to reach the
-# GameStream host. GTC_IMAGE picks another image, e.g. a local build.
+# Runs the client from its container image. Keys and the current directory are mounted at the same paths.
+# Set GTC_IMAGE to use another image.
 set -eu
 image=${GTC_IMAGE:-ghcr.io/porkloin/gamestream-test-client:latest}
 config=$HOME/.config/gamestream-test-client

@@ -1,8 +1,4 @@
-/* Decode with libavcodec, in software as Moonlight's FFmpeg software path does, or on a VAAPI
- * device as its hardware path does: a frame that fails to decode asks the host for a keyframe
- * (DR_NEED_IDR). A hardware frame counts as decoded once the device has finished it
- * (vaSyncSurface), as a client needs before it can show it; the click detector reads back only
- * the patch it looks at. */
+/* Decode with libavcodec, in software or on VAAPI. A frame that fails to decode asks the host for a keyframe. */
 #include <libavcodec/avcodec.h>
 #include <libavutil/hwcontext.h>
 #include <libavutil/hwcontext_vaapi.h>
@@ -50,8 +46,7 @@ static enum AVPixelFormat pick_vaapi(AVCodecContext *c, const enum AVPixelFormat
 	return AV_PIX_FMT_NONE;
 }
 
-/* The decoder for ID: on a VAAPI device, one with VAAPI hwaccel, since libavcodec's default can be a
- * software-only library (AV1's is libdav1d, which ignores hw_device_ctx and decodes on the CPU). */
+/* libavcodec's default can be software only (libdav1d for AV1), so look for one with VAAPI. */
 static const AVCodec *find_decoder(enum AVCodecID id)
 {
 	if (hw_device == NULL)
@@ -181,13 +176,11 @@ static const uint8_t *va_rows(void *ctx, int y0, int h, int *stride)
 	return v->copy + line * (y0 - y);
 }
 
-/* --check-picture on a decoded frame: its luma plane in memory, or for a VAAPI frame the strips the check reads, read
- * back from the GPU. A corrupt frame with --picture-dump is read back whole, to be written out. */
+/* Check a decoded frame. VAAPI frames are read back in strips, or whole for --picture-dump. */
 static void check_picture(const AVFrame *f, struct picture_result *r)
 {
 	memset(r, 0, sizeof *r);
-	/* framestamp drew at the stream's size; a frame decoded larger (padding rows an AV1 encoder left in) is checked in
-	 * its top left, and the size it came at recorded. One decoded smaller can't hold the picture. */
+	/* Encoders can pad the frame, so check the top left. */
 	int width = picture_width > 0 ? picture_width : f->width, height = picture_height > 0 ? picture_height : f->height;
 	bool wrong = f->width != width || f->height != height;
 	if (f->width < width || f->height < height) {
@@ -235,10 +228,8 @@ static void check_picture(const AVFrame *f, struct picture_result *r)
 	vaUnmapBuffer(v.display, whole.buf);
 }
 
-/* --check-picture runs off the decoder's thread: the decoder hands each decoded frame (a reference to it, so its
- * surface stays alive) to a worker that reads it back and checks it. The decoder waits for nothing; when the worker is
- * behind and the queue full, the frame is skipped and counted instead. The queue's frames are surfaces held out of
- * the decoder's pool, so the pool gets that many more (setup). */
+/* Checks run on their own thread so they don't slow decoding down. If it falls behind, frames are skipped and
+ * counted. Queued frames hold surfaces, so setup makes the pool bigger. */
 #define PICTURE_QUEUE 3
 
 struct picture_job {

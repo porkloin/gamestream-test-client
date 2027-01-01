@@ -1,7 +1,5 @@
-/* Click-to-flash latency: click every N ms, and time how long until the stream shows a flash.
- * The workload (clickflash, or anything that turns the middle of the picture bright on a click)
- * turns the picture white for a frame; the decoder hands each decoded picture's brightness here.
- * Times are microseconds on CLOCK_MONOTONIC_RAW, the clock clickflash logs with. */
+/* Click-to-flash latency: click every N ms and time the next bright picture. Times are microseconds on
+ * CLOCK_MONOTONIC_RAW, which clickflash logs with. */
 #include <math.h>
 #include <pthread.h>
 #include <stdlib.h>

@@ -1,6 +1,4 @@
-/* A delay queue for the video socket: latency, jitter, reordering, duplicates and a bandwidth
- * cap. Packets that survive the loss model wait here until their delivery time; the recvfrom
- * wrapper in loss.c hands them to moonlight-common-c when it comes. Times are microseconds on
+/* Delay queue for the video socket. Packets wait here until recvfrom in loss.c collects them. Times are on
  * LiGetMicroseconds' clock. */
 #include <stdlib.h>
 #include <string.h>

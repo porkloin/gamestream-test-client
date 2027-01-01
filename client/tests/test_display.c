@@ -51,10 +51,8 @@ int main(void)
 	struct display_shown each[N];
 	display_simulate(ready, N, 120, 120, false, &s, each);
 	CHECK(s.judder == 1 && s.dropped == 1 && s.shown == N - 1);
-	/* Per frame: the late one goes up a refresh late (the frame before it held), so it's the one marked judder, and
-	 * waits a refresh and a half less its 6 ms. The frame after it is decoded by then too, and the render queue keeps
-	 * it (it has recently run dry), so every frame after waits a refresh longer, until the queue's history of running
-	 * dry ages out (half a second, 60 frames) and it drops one to catch up. */
+	/* The late frame is marked as judder. The render queue keeps the one after it, so later frames wait an extra
+	 * refresh until the queue drops one (half a second, 60 frames). */
 	int dropped = -1, judders = 0, before = 0, behind = 0;
 	for (int i = 0; i < N; i++) {
 		if (each[i].wait_us < 0)
