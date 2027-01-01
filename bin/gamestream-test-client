@@ -6,6 +6,13 @@ image=${GTC_IMAGE:-ghcr.io/porkloin/gamestream-test-client:latest}
 config=$HOME/.config/gamestream-test-client
 # The keys are private: create the directory 0700, as the client itself would.
 [ -d "$config" ] || { mkdir -p "$(dirname "$config")" && mkdir -m 700 "$config"; }
-exec podman run --rm --network host --security-opt label=disable \
+# For --decode hw.
+gpu=
+for node in /dev/dri/renderD*; do
+	[ ! -e "$node" ] || gpu="$gpu --device $node"
+done
+[ -z "$gpu" ] || gpu="$gpu --group-add keep-groups"
+# shellcheck disable=SC2086
+exec podman run --rm --network host --security-opt label=disable $gpu \
 	-e HOME="$HOME" -v "$config:$config" -v "$PWD:$PWD" -w "$PWD" \
 	"$image" "$@"
